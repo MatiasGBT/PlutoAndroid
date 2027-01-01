@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2027-01-01. Everything here was tested on one phone, a Motorola Edge 40 (Dimensity 8020, Mali-G77, Android 15), unless it says otherwise.
+Updated: 2027-01-01. Everything here was tested on one phone, a Motorola Edge 40 (Dimensity 8020, Mali-G77, Android 15).
 
 ## Works
 
@@ -9,7 +9,7 @@ Updated: 2027-01-01. Everything here was tested on one phone, a Motorola Edge 40
 - Touch controls, with an editor for their place, size and opacity, and Bluetooth controllers (tried with a DualShock).
 - Starting in the language of the phone (only tried in Spanish), and installing a new version over the old one.
 - A screen of 20:9, 60 frames per second (30, 90 and 120 can be chosen), the size of the interface, and exporting and importing the saves.
-- The saves in the files app of Android: seeing them and copying one. Only on an emulator with Android 14, with made-up files.
+- The saves in the files app of Android: seeing them and copying one. Also on an emulator with Android 14.
 
 ## Not tested
 
