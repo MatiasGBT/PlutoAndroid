@@ -114,7 +114,7 @@ Then, in the folder of this repository:
 python port.py
 ```
 
-The app is left in `output`, as `PlutoAndroid-v0.1.0-android-arm64.apk`, with its version. With the phone connected and USB debugging on, `python port.py --install` installs it too. It was only tested on Windows 11.
+The app is left in `output`, as `PlutoAndroid-vVERSION-android-arm64.apk`. With the phone connected and USB debugging on, `python port.py --install` installs it too. It was only tested on Windows 11.
 
 Your app is signed with a key of your PC, and not with the one of the downloads, so **one cannot be installed over the other**. To change, export your saves, uninstall, install the other and convert the game again.
 

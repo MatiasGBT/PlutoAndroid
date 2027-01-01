@@ -114,7 +114,7 @@ Después, en la carpeta de este repositorio:
 python port.py
 ```
 
-La app queda en `output`, como `PlutoAndroid-v0.1.0-android-arm64.apk`, con su versión. Con el teléfono conectado y la depuración USB activada, `python port.py --install` también la instala. Solo se probó en Windows 11.
+La app queda en `output`, como `PlutoAndroid-vVERSIÓN-android-arm64.apk`. Con el teléfono conectado y la depuración USB activada, `python port.py --install` también la instala. Solo se probó en Windows 11.
 
 Tu app queda firmada con una clave de tu PC, y no con la de las descargas, así que **no se puede instalar una encima de la otra**. Para cambiar, exportá tus partidas, desinstalá, instalá la otra y convertí el juego de nuevo.
 
