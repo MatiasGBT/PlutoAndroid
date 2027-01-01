@@ -2,7 +2,7 @@
 
 Usage: python port.py [--install [DEVICE]] [--keystore FILE --password-file FILE]
 
-It leaves output/PlutoAndroid.apk. The player gives the app a folder with their own copy of the game, already
+It leaves output/PlutoAndroid-vVERSION-android-arm64.apk. The player gives the app a folder with their own copy of the game, already
 extracted. It downloads nothing: if a program is missing, it says which one.
 """
 import argparse
@@ -66,7 +66,7 @@ def port(args):
     runtime, converter = args.work / "native-setup", args.work / "convert"
     native.build_runtime(tools.ndk, tools.cmake, ROOT / "runtime/imports.txt", runtime, jobs=args.jobs)
     native.build_converter(tools.ndk, tools.cmake, source, converter, args.jobs)
-    apk = args.output / "PlutoAndroid.apk"
+    apk = args.output / f"PlutoAndroid-v{build_apk.version()}-android-arm64.apk"
     key, password = args.keystore, f"file:{args.password_file}"
     if not key:
         key, password = build_apk.debug_key(tools, args.work / "debug.keystore"), "pass:android"

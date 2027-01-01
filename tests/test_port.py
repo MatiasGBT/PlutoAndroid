@@ -1,8 +1,10 @@
 """Tests of what the app is made with, with files of our own."""
+import hashlib
 import struct
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +56,15 @@ class Screen(unittest.TestCase):
 class App(unittest.TestCase):
     def test_the_game_does_not_go_in(self):
         self.assertNotIn("libgame.so", build_apk.LIBRARIES)
+
+    def test_providers(self):
+        android = "{http://schemas.android.com/apk/res/android}"
+        for test, package in (False, "io.github.matiasgbt.plutoandroid"), (True, "io.github.matiasgbt.plutoandroid.test"):
+            providers = ElementTree.fromstring(build_apk.manifest(test)).findall("application/provider")
+            self.assertEqual([p.get(android + "authorities") for p in providers], [package + ".saves", package + ".recompsaves"])
+        # RecompLauncher asks for the file as it is.
+        door = (ROOT / "android/java/com/recomplauncher/savedoor/RecompSaveDoor.java").read_bytes()
+        self.assertEqual(hashlib.sha256(door).hexdigest(), "401b65ea8b6d278cee9fca55c3143fb75f49916513821496a49e74b706153f28")
 
 
 if __name__ == "__main__":

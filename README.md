@@ -4,6 +4,8 @@
 
 **English** · [Español](README.es.md)
 
+<p align="center"><a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a></p>
+
 An app for Android that turns **your own copy** of Hades for the Nintendo Switch into a native game, on your phone.
 
 It is not an emulator. The Switch and your phone have the same kind of processor, so the app converts the program of the game once, before the first start (*static recompilation*), and from then on it runs by itself. The parts of the console that the game expects are written again from scratch for Android.
@@ -33,6 +35,8 @@ It is not an emulator. The Switch and your phone have the same kind of processor
 
 **The rest**
 - Export and import your saves and settings in a file.
+- If you use [RecompLauncher](https://recomplauncher.com), it can copy your saves for its cloud saves.
+- Your saves are in the files app of Android, under **Hades**, to look at them and copy them. To bring saves back, import them from the game.
 - Pause when leaving the app, and it goes on when you come back.
 - No ads, no accounts and no statistics. The app does not ask for permission to use the network.
 - A log that you can save if something fails. It is never sent by itself.
@@ -68,7 +72,7 @@ There are two separate things: **the app**, which is empty and can be downloaded
 
 ### 1. Install the app
 
-Download `PlutoAndroid.apk` from [Releases](https://github.com/MatiasGBT/PlutoAndroid/releases/latest) on the phone and open it. Android asks you to allow installing apps from the browser or the file manager, because it does not come from a store.
+Download the `.apk` file from [Releases](https://github.com/MatiasGBT/PlutoAndroid/releases/latest) on the phone and open it. Android asks you to allow installing apps from the browser or the file manager, because it does not come from a store.
 
 Download it only from here. An APK from another place that says it has the game in it is not from this project.
 
@@ -110,7 +114,7 @@ Then, in the folder of this repository:
 python port.py
 ```
 
-The app is left in `output/PlutoAndroid.apk`. With the phone connected and USB debugging on, `python port.py --install` installs it too. It was only tested on Windows 11.
+The app is left in `output`, as `PlutoAndroid-v0.1.0-android-arm64.apk`, with its version. With the phone connected and USB debugging on, `python port.py --install` installs it too. It was only tested on Windows 11.
 
 Your app is signed with a key of your PC, and not with the one of the downloads, so **one cannot be installed over the other**. To change, export your saves, uninstall, install the other and convert the game again.
 
@@ -150,6 +154,6 @@ It comes with no warranty of any kind: make a copy of your saves. Nothing here i
 
 ## License
 
-[MIT](LICENSE), for what is in this repository. It gives no rights over the game.
+[MIT](LICENSE), for what is in this repository, except [RecompSaveDoor.java](android/java/com/recomplauncher/savedoor/RecompSaveDoor.java), from [RecompLauncher](https://github.com/elripalda/RecompLauncher), under the [GPL v3](android/licenses/GPL-3.0.txt). The APK has that file in it, so the APK as a whole is distributed under the GPL v3; its source is this repository. None of this gives rights over the game.
 
 The app is built with [astcenc](https://github.com/ARM-software/astc-encoder), by Arm, under the Apache 2.0 license, which goes inside the APK.

@@ -263,3 +263,18 @@ New code and its comments are written in English, and so is the documentation. W
 - **The empty APK is published in the releases**, so nobody needs a PC to play. Building it gives the same app.
 - **Releases are signed with a key of their own**, which is never in the repository: `python port.py --keystore FILE --password-file FILE`. Losing it means that nobody can update without uninstalling, which deletes the game and the saves. `versionCode` goes up in each one.
 - **`port.py` strips the libraries and the app cannot be debugged**: the debugging data had the folders of the PC that built it, with the name of the user. `tools/build_apk.py`, for development, keeps both.
+
+## 2027-01-01: RecompLauncher
+
+- **There is no `recomplauncher.json`**: the launcher reads it from a release for PC, and this project only has an APK.
+- **Its save door goes in unchanged** (`RecompSaveDoor.java`), as its guide asks. It gives the saves to RecompLauncher only, which it knows by its name and its certificate, and the app still does not use the network.
+- **The file is under the GPL v3**, the license of its repository, so the APK as a whole is too. The rest of the code stays under MIT.
+- **Only `save/committed` is offered**, what the game confirmed last; the settings are not.
+- **Its guide asks for `.nsp` and `.xci` with the keys of the player. That is not done**: this project does not use keys or decrypt.
+- **The APK has its version, `android` and `arm64` in its name**, which is how the launcher chooses it.
+
+## 2027-01-01: the saves in the files app
+
+- **They can be read and copied, not changed**: the game keeps its copy while it is open, and would write it over. Importing closes the game first.
+- **Also those from before the last import**, which were kept and could not be reached.
+- **Not the settings nor the converted game.**

@@ -7,6 +7,7 @@ build/runtime/game, which tests/runtime/run.py --build-only leaves built. The re
 It has nothing from the game: the app asks for it, and converts it on the phone.
 """
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,21 @@ def debug_key(tools, own):
     return own
 
 
+def manifest(test=False, debug=False):
+    text = (ROOT / "android/AndroidManifest.xml").read_text(encoding="utf-8")
+    if not debug:
+        text = text.replace('android:debuggable="true" ', "")
+    if test:
+        text = text.replace("<activity ", '<activity android:showWhenLocked="true" android:turnScreenOn="true" ')
+        # aapt2 does not rename these, and two apps with the same ones cannot be installed together.
+        text = text.replace('authorities="io.github.matiasgbt.plutoandroid.', 'authorities="io.github.matiasgbt.plutoandroid.test.')
+    return text
+
+
+def version():
+    return re.search(r'android:versionName="([^"]+)"', manifest())[1]
+
+
 def pack(tools, native, converter, astcenc, out, keystore, test=False, password="pass:android", debug=False):
     """Writes the APK `out`, with the libraries in the folder `native` and that of the folder `converter`.
     `astcenc` is the folder of its source. Nothing from the game goes in. `password` is
@@ -58,12 +74,7 @@ def pack(tools, native, converter, astcenc, out, keystore, test=False, password=
                 'targetPackage="io.github.matiasgbt.plutoandroid"', 'targetPackage="io.github.matiasgbt.plutoandroid.test"'), encoding="utf-8")
         resources = Path(folder) / "resources.zip"
         subprocess.run([aapt, "compile", "--dir", res, "-o", resources], check=True)
-        manifest = (ROOT / "android/AndroidManifest.xml").read_text(encoding="utf-8")
-        if not debug:
-            manifest = manifest.replace('android:debuggable="true" ', "")
-        if test:
-            manifest = manifest.replace("<activity ", '<activity android:showWhenLocked="true" android:turnScreenOn="true" ')
-        (Path(folder) / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
+        (Path(folder) / "AndroidManifest.xml").write_text(manifest(test, debug), encoding="utf-8")
         subprocess.run([aapt, "link", "-I", platform, "--manifest",
                         Path(folder) / "AndroidManifest.xml", "-o", raw, *renamed, resources], check=True)
         classes = Path(folder) / "classes"
@@ -77,6 +88,7 @@ def pack(tools, native, converter, astcenc, out, keystore, test=False, password=
             apk.write(ROOT / "tools/known_files.txt", "assets/known_files.txt")
             apk.write(ROOT / "tools/assets/hud.lua", "assets/hud.lua")
             apk.write(astcenc / "LICENSE.txt", "assets/licenses/astcenc.txt")
+            apk.write(ROOT / "android/licenses/GPL-3.0.txt", "assets/licenses/RecompSaveDoor.txt")
     libraries = [native / name for name in LIBRARIES] + [converter / "libconvert.so"]
     with tempfile.TemporaryDirectory() as folder:
         if not debug:
