@@ -257,3 +257,9 @@ New code and its comments are written in English, and so is the documentation. W
 ## 2026-12-31: names
 
 - The app has an identifier of its own, `io.github.matiasgbt.plutoandroid`. An exported file of saves has `hades-port.txt` in it, from before the project had its name: it stays, so that the old ones can be imported.
+
+## 2026-12-31: releases
+
+- **The empty APK is published in the releases**, so nobody needs a PC to play. Building it gives the same app.
+- **Releases are signed with a key of their own**, which is never in the repository: `python port.py --keystore FILE --password-file FILE`. Losing it means that nobody can update without uninstalling, which deletes the game and the saves. `versionCode` goes up in each one.
+- **`port.py` strips the libraries and the app cannot be debugged**: the debugging data had the folders of the PC that built it, with the name of the user. `tools/build_apk.py`, for development, keeps both.

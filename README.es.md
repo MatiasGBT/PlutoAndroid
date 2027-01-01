@@ -8,14 +8,14 @@ Una app para Android que convierte **tu propia copia** de Hades para Nintendo Sw
 
 No es un emulador. La Switch y tu teléfono tienen el mismo tipo de procesador, así que la app convierte el programa del juego una sola vez, antes del primer inicio (*recompilación estática*), y desde ahí funciona por sí solo. Las partes de la consola que el juego espera encontrar están escritas de cero para Android.
 
-> **Este repositorio no contiene nada del juego**: ni código, ni arte, ni sonido, ni textos, ni claves. Sin tu propia copia, la app no hace nada. Ver [Aviso legal](#aviso-legal).
+> **Ni este repositorio ni la app contienen nada del juego**: ni código, ni arte, ni sonido, ni textos, ni claves. Sin tu propia copia, la app no hace nada. Ver [Aviso legal](#aviso-legal).
 
-**Contenido:** [Características](#características) · [Capturas](#capturas) · [Qué necesitás](#qué-necesitás) · [Instalación](#instalación) · [Si algo falla](#si-algo-falla) · [Cómo contribuir](#cómo-contribuir) · [Respeto al copyright](#respeto-al-copyright) · [Aviso legal](#aviso-legal) · [Licencia](#licencia)
+**Contenido:** [Características](#características) · [Capturas](#capturas) · [Qué necesitás](#qué-necesitás) · [Instalación](#instalación) · [Si algo falla](#si-algo-falla) · [Armar la app por tu cuenta](#armar-la-app-por-tu-cuenta-opcional) · [Cómo contribuir](#cómo-contribuir) · [Respeto al copyright](#respeto-al-copyright) · [Aviso legal](#aviso-legal) · [Licencia](#licencia)
 
 ## Características
 
 **Instalación**
-- Todo se convierte en el teléfono: elegís una carpeta y esperás. Unos 12 minutos en un Motorola Edge 40.
+- Todo se convierte en el teléfono, sin PC: elegís una carpeta y esperás. Unos 12 minutos en un Motorola Edge 40.
 - Sigue con la pantalla apagada y, si se interrumpe, continúa donde quedó.
 - Revisa cada archivo, así una copia dañada se descubre antes de jugar y no en medio de una partida.
 - Al terminar ofrece borrar la carpeta original, y deja lo que haya en ella que no sea del juego.
@@ -57,13 +57,41 @@ Controles táctiles y contador de cuadros, sobre un fondo liso:
 
 - **Tu copia del juego, ya extraída**, con su actualización aplicada: versión **1.0.38233**. Es una carpeta con `exefs` (con `main` adentro) y `romfs` (con `Content`). Extraé juntos el juego y la actualización, porque los datos de una actualización sola son apenas un parche. Los archivos `.nsp`, `.xci` y `.nca` están cifrados, y la app no los lee ni los descifra.
 - **Un teléfono** con procesador ARM de 64 bits, Android 10 o posterior y Vulkan 1.1, con unos 5 GB libres además de esa carpeta.
-- **Una PC**, solo para armar la app.
+
+Ni la app ni la conversión necesitan una PC.
 
 Este proyecto no dice dónde conseguir el juego ni cómo extraerlo, y no da claves. Por favor, no las pidas.
 
 ## Instalación
 
-### 1. Armar la app
+Son dos cosas separadas: **la app**, que está vacía y se descarga, y **el juego**, que es tuyo y lo convierte la app, siempre en el teléfono.
+
+### 1. Instalar la app
+
+Descargá `PlutoAndroid.apk` desde [Releases](https://github.com/MatiasGBT/PlutoAndroid/releases/latest) en el teléfono y abrilo. Android te pide permiso para instalar apps desde el navegador o el administrador de archivos, porque no viene de una tienda.
+
+Descargalo solo de acá. Un APK de otro lado que diga traer el juego adentro no es de este proyecto.
+
+### 2. Convertir el juego
+
+1. Copiá la carpeta con tu juego extraído al teléfono, por ejemplo dentro de Descargas.
+2. Abrí la app, tocá **Elegir la carpeta** y elegila. Android no deja elegir la carpeta Descargas: elegí la que está adentro.
+3. Esperá. Conviene tener el teléfono enchufado, porque se calienta.
+4. Elegí si querés borrar la carpeta, y a jugar.
+
+El juego queda dentro de la app: **desinstalarla borra el juego y tus partidas**. Exportalas antes desde el menú principal.
+
+Para actualizar, instalá el APK nuevo encima del anterior: el juego y las partidas quedan.
+
+## Si algo falla
+
+Mantené apretado el ícono de la app y elegí **Guardar registro**, o en el juego andá a **Opciones**, a los ajustes de pantalla, y elegí la última opción, la del registro de errores. Guarda un archivo de texto donde elijas, con el modelo del teléfono, su memoria, los ajustes y lo que hizo la app las últimas tres veces. No tiene nombres, cuentas ni partidas, pero leelo antes de compartirlo.
+
+Después abrí un *issue* con ese archivo y contá qué estabas haciendo. Sin archivos del juego, por favor.
+
+## Armar la app por tu cuenta (opcional)
+
+Solo si preferís compilarla, o querés cambiarla. **Da la misma app vacía que la descarga: el juego no hace falta en la PC, y no va dentro del APK.** Después se convierte en el teléfono, como se explica arriba.
 
 Instalá estos programas. No se descarga nada por vos; si falta uno, el comando dice cuál.
 
@@ -84,22 +112,9 @@ python port.py
 
 La app queda en `output/PlutoAndroid.apk`. Con el teléfono conectado y la depuración USB activada, `python port.py --install` también la instala. Solo se probó en Windows 11.
 
-### 2. Convertir el juego
+Tu app queda firmada con una clave de tu PC, y no con la de las descargas, así que **no se puede instalar una encima de la otra**. Para cambiar, exportá tus partidas, desinstalá, instalá la otra y convertí el juego de nuevo.
 
-1. Copiá la carpeta con el juego extraído al teléfono, por ejemplo dentro de Descargas.
-2. Abrí la app, tocá **Elegir la carpeta** y elegila. Android no deja elegir la carpeta Descargas: elegí la que está adentro.
-3. Esperá. Conviene tener el teléfono enchufado, porque se calienta.
-4. Elegí si querés borrar la carpeta, y a jugar.
-
-El juego queda dentro de la app: **desinstalarla borra el juego y tus partidas**. Exportalas antes desde el menú principal.
-
-Una actualización de la app conserva todo solo si está firmada con la misma clave: la de depuración de Android de tu PC, o `build/port/debug.keystore` si no había una.
-
-## Si algo falla
-
-Mantené apretado el ícono de la app y elegí **Guardar registro**, o en el juego andá a **Opciones**, a los ajustes de pantalla, y elegí la última opción, la del registro de errores. Guarda un archivo de texto donde elijas, con el modelo del teléfono, su memoria, los ajustes y lo que hizo la app las últimas tres veces. No tiene nombres, cuentas ni partidas, pero leelo antes de compartirlo.
-
-Después abrí un *issue* con ese archivo y contá qué estabas haciendo. Sin archivos del juego, por favor.
+Los conversores para PC que hay en `tools/` son para desarrollo: las pruebas los usan para comprobar que el teléfono convierta bien. No arman una app con el juego adentro.
 
 ## Cómo contribuir
 

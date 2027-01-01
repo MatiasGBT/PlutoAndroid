@@ -8,14 +8,14 @@ An app for Android that turns **your own copy** of Hades for the Nintendo Switch
 
 It is not an emulator. The Switch and your phone have the same kind of processor, so the app converts the program of the game once, before the first start (*static recompilation*), and from then on it runs by itself. The parts of the console that the game expects are written again from scratch for Android.
 
-> **This repository contains nothing from the game**: no code, art, sound, text or keys. Without your own copy, the app does nothing. See [Legal notice](#legal-notice).
+> **Neither this repository nor the app contains anything from the game**: no code, art, sound, text or keys. Without your own copy, the app does nothing. See [Legal notice](#legal-notice).
 
-**Contents:** [Features](#features) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [Installation](#installation) · [If something fails](#if-something-fails) · [Contributing](#contributing) · [Respect for copyright](#respect-for-copyright) · [Legal notice](#legal-notice) · [License](#license)
+**Contents:** [Features](#features) · [Screenshots](#screenshots) · [What you need](#what-you-need) · [Installation](#installation) · [If something fails](#if-something-fails) · [Building the app yourself](#building-the-app-yourself-optional) · [Contributing](#contributing) · [Respect for copyright](#respect-for-copyright) · [Legal notice](#legal-notice) · [License](#license)
 
 ## Features
 
 **Installing**
-- Everything is converted on the phone: you choose a folder and wait. About 12 minutes on a Motorola Edge 40.
+- Everything is converted on the phone, without a PC: you choose a folder and wait. About 12 minutes on a Motorola Edge 40.
 - It goes on with the screen off, and if it is interrupted it continues where it was.
 - Every file is checked, so a bad copy is found before playing and not in the middle of a run.
 - At the end it offers to delete the original folder, and leaves anything in it that is not of the game.
@@ -57,13 +57,41 @@ Touch controls and frame counter, over a plain background:
 
 - **Your copy of the game, already extracted**, with its update applied: version **1.0.38233**. It is a folder with `exefs` (with `main` in it) and `romfs` (with `Content`). Extract the game and the update together, because the data of an update alone is only a patch. `.nsp`, `.xci` and `.nca` files are encrypted, and the app does not read or decrypt them.
 - **A phone** with a 64-bit ARM processor, Android 10 or later and Vulkan 1.1, with about 5 GB free besides that folder.
-- **A PC**, only to build the app.
+
+The app and the conversion do not need a PC.
 
 This project does not say where to get the game, or how to extract it, and does not give keys. Please do not ask for them.
 
 ## Installation
 
-### 1. Build the app
+There are two separate things: **the app**, which is empty and can be downloaded, and **the game**, which is yours and is converted by the app, always on the phone.
+
+### 1. Install the app
+
+Download `PlutoAndroid.apk` from [Releases](https://github.com/MatiasGBT/PlutoAndroid/releases/latest) on the phone and open it. Android asks you to allow installing apps from the browser or the file manager, because it does not come from a store.
+
+Download it only from here. An APK from another place that says it has the game in it is not from this project.
+
+### 2. Convert the game
+
+1. Copy the folder with your extracted game to the phone, for example inside Downloads.
+2. Open the app, tap **Choose the folder** and pick it. Android does not allow choosing the Download folder itself: choose the one inside.
+3. Wait. It is better to have the phone plugged in, because it gets warm.
+4. Choose whether to delete the folder, and play.
+
+The game stays inside the app: **uninstalling it deletes the game and your saves**. Export them first from the main menu.
+
+To update, install the new APK over the old one: the game and the saves stay.
+
+## If something fails
+
+Hold the icon of the app and choose **Save log**, or in the game go to **Options > Display > Save error log...**. It saves a text file where you choose, with the model of the phone, its memory, the settings, and what the app did the last three times. It has no names, accounts or saves, but read it before you share it.
+
+Then open an issue with that file and with what you were doing. No files of the game, please.
+
+## Building the app yourself (optional)
+
+Only if you prefer to compile it, or want to change it. **It gives the same empty app as the download: the game is not needed on the PC, and it does not go in the APK.** Then it is converted on the phone, as above.
 
 Install these programs. Nothing is downloaded for you; if one is missing, the command says which.
 
@@ -84,22 +112,9 @@ python port.py
 
 The app is left in `output/PlutoAndroid.apk`. With the phone connected and USB debugging on, `python port.py --install` installs it too. It was only tested on Windows 11.
 
-### 2. Convert the game
+Your app is signed with a key of your PC, and not with the one of the downloads, so **one cannot be installed over the other**. To change, export your saves, uninstall, install the other and convert the game again.
 
-1. Copy the folder with the extracted game to the phone, for example inside Downloads.
-2. Open the app, tap **Choose the folder** and pick it. Android does not allow choosing the Download folder itself: choose the one inside.
-3. Wait. It is better to have the phone plugged in, because it gets warm.
-4. Choose whether to delete the folder, and play.
-
-The game stays inside the app: **uninstalling it deletes the game and your saves**. Export them first from the main menu.
-
-An update of the app keeps everything only if it is signed with the same key: the debug key of Android on your PC, or `build/port/debug.keystore` if there was none.
-
-## If something fails
-
-Hold the icon of the app and choose **Save log**, or in the game go to **Options > Display > Save error log...**. It saves a text file where you choose, with the model of the phone, its memory, the settings, and what the app did the last three times. It has no names, accounts or saves, but read it before you share it.
-
-Then open an issue with that file and with what you were doing. No files of the game, please.
+The converters for the PC in `tools/` are for development: the tests use them to check that the phone converts well. They do not make an app with the game in it.
 
 ## Contributing
 

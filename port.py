@@ -1,6 +1,6 @@
 """Makes the app, which has nothing from the game: it asks for it on the phone, and converts it there.
 
-Usage: python port.py [--install [DEVICE]]
+Usage: python port.py [--install [DEVICE]] [--keystore FILE --password-file FILE]
 
 It leaves output/PlutoAndroid.apk. The player gives the app a folder with their own copy of the game, already
 extracted. It downloads nothing: if a program is missing, it says which one.
@@ -67,7 +67,10 @@ def port(args):
     native.build_runtime(tools.ndk, tools.cmake, ROOT / "runtime/imports.txt", runtime, jobs=args.jobs)
     native.build_converter(tools.ndk, tools.cmake, source, converter, args.jobs)
     apk = args.output / "PlutoAndroid.apk"
-    build_apk.pack(tools, runtime, converter, source, apk, build_apk.debug_key(tools, args.work / "debug.keystore"))
+    key, password = args.keystore, f"file:{args.password_file}"
+    if not key:
+        key, password = build_apk.debug_key(tools, args.work / "debug.keystore"), "pass:android"
+    build_apk.pack(tools, runtime, converter, source, apk, key, password=password)
     if phone:
         phone.run("install", "-r", apk)
         print(f"Installed on {phone.serial}. Open it there: it asks for the folder with the extracted game.")
@@ -80,7 +83,11 @@ def main():
     ap.add_argument("--output", type=Path, default=ROOT / "output")
     ap.add_argument("--work", type=Path, default=ROOT / "build/port", help="what is kept for the next time")
     ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--keystore", type=Path, help="to sign a release; without it, the debug key of this PC")
+    ap.add_argument("--password-file", type=Path, help="with the password of that key")
     args = ap.parse_args()
+    if bool(args.keystore) != bool(args.password_file):
+        ap.error("--keystore and --password-file go together")
     try:
         port(args)
     except (PortError, OSError) as error:

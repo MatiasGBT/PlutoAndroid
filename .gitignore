@@ -25,3 +25,8 @@ local.properties
 __pycache__/
 .venv/
 .idea/
+
+# Keys to sign the app
+*.keystore
+*.jks
+*.p12

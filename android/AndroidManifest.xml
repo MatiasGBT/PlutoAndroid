@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Minimal app. Its only Java code are the screens that export and import the saves, save the log, and copy and convert the game. It has nothing from the game. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="io.github.matiasgbt.plutoandroid" android:versionCode="1" android:versionName="0.1">
+    package="io.github.matiasgbt.plutoandroid" android:versionCode="1" android:versionName="0.1.0">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true" />
     <!-- To go on converting with the screen off. -->

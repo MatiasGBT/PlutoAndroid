@@ -36,9 +36,11 @@ def debug_key(tools, own):
     return own
 
 
-def pack(tools, native, converter, astcenc, out, keystore, test=False):
+def pack(tools, native, converter, astcenc, out, keystore, test=False, password="pass:android", debug=False):
     """Writes the APK `out`, with the libraries in the folder `native` and that of the folder `converter`.
-    `astcenc` is the folder of its source. Nothing from the game goes in."""
+    `astcenc` is the folder of its source. Nothing from the game goes in. `password` is
+    how apksigner gets it: pass:TEXT or file:PATH. Without `debug`, it has no debugging data, which has the
+    folders of this PC in it, and cannot be debugged."""
     java, aapt = tools.java / f"java{EXE}", tools.build_tools / f"aapt2{EXE}"
     platform = tools.platform / "android.jar"
     renamed = ["--rename-manifest-package", "io.github.matiasgbt.plutoandroid.test"] if test else []
@@ -57,6 +59,8 @@ def pack(tools, native, converter, astcenc, out, keystore, test=False):
         resources = Path(folder) / "resources.zip"
         subprocess.run([aapt, "compile", "--dir", res, "-o", resources], check=True)
         manifest = (ROOT / "android/AndroidManifest.xml").read_text(encoding="utf-8")
+        if not debug:
+            manifest = manifest.replace('android:debuggable="true" ', "")
         if test:
             manifest = manifest.replace("<activity ", '<activity android:showWhenLocked="true" android:turnScreenOn="true" ')
         (Path(folder) / "AndroidManifest.xml").write_text(manifest, encoding="utf-8")
@@ -73,15 +77,21 @@ def pack(tools, native, converter, astcenc, out, keystore, test=False):
             apk.write(ROOT / "tools/known_files.txt", "assets/known_files.txt")
             apk.write(ROOT / "tools/assets/hud.lua", "assets/hud.lua")
             apk.write(astcenc / "LICENSE.txt", "assets/licenses/astcenc.txt")
-    # Uncompressed: Android maps them straight from the APK.
-    with zipfile.ZipFile(raw, "a", zipfile.ZIP_STORED) as apk:
-        for name in LIBRARIES:
-            apk.write(native / name, f"lib/arm64-v8a/{name}")
-        apk.write(converter / "libconvert.so", "lib/arm64-v8a/libconvert.so")
+    libraries = [native / name for name in LIBRARIES] + [converter / "libconvert.so"]
+    with tempfile.TemporaryDirectory() as folder:
+        if not debug:
+            strip = next((tools.ndk / "toolchains/llvm/prebuilt").glob(f"*/bin/llvm-strip{EXE}"))
+            for i, library in enumerate(libraries):
+                libraries[i] = Path(folder) / library.name
+                subprocess.run([strip, "--strip-all", library, "-o", libraries[i]], check=True)
+        # Uncompressed: Android maps them straight from the APK.
+        with zipfile.ZipFile(raw, "a", zipfile.ZIP_STORED) as apk:
+            for library in libraries:
+                apk.write(library, f"lib/arm64-v8a/{library.name}")
     subprocess.run([tools.build_tools / f"zipalign{EXE}", "-f", "-p", "4", raw, out], check=True)
     raw.unlink()
     subprocess.run([java, "-jar", tools.build_tools / "lib/apksigner.jar", "sign", "--ks", keystore,
-                    "--ks-pass", "pass:android", out], check=True)
+                    "--ks-pass", password, out], check=True)
     print(f"{out}: {out.stat().st_size / 2**20:.0f} MiB")
 
 
@@ -102,7 +112,7 @@ def main():
         ap.error("the source of astcenc is missing, in build/astcenc-src")
     native_build.build_converter(tools.ndk, tools.cmake, source, converter)
     pack(tools, ROOT / "build/runtime/game", converter, source, out,
-         args.keystore or debug_key(tools, ROOT / "build/debug.keystore"), args.test)
+         args.keystore or debug_key(tools, ROOT / "build/debug.keystore"), args.test, debug=True)
     if args.install:
         subprocess.run([tools.adb, "-s", args.install, "install", "-r", out], check=True)
 
