@@ -7,6 +7,7 @@ Updated: 2026-12-31. Everything here was tested on one phone, a Motorola Edge 40
 - Converting the game on the phone: 12 minutes, also with the screen off and after being killed. `libgame.so`, the interface and everything else are identical to what the converters in `tools/` make on a PC, but for 45 blocks of texture out of 112 million.
 - The game: menus, play, sound, saves, pause, and coming back from another app.
 - Touch controls, with an editor for their place, size and opacity, and Bluetooth controllers (tried with a DualShock).
+- Starting in the language of the phone (only tried in Spanish), and installing a new version over the old one.
 - A screen of 20:9, 60 frames per second (30, 90 and 120 can be chosen), the size of the interface, and exporting and importing the saves.
 
 ## Not tested

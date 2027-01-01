@@ -4,6 +4,7 @@
 // and goes on where it was. Android can still end the process in the meantime, if it needs the
 // memory: then the game starts again from what it saved.
 #include <algorithm>
+#include <android/configuration.h>
 #include <android/looper.h>
 #include <android/native_activity.h>
 #include <android/window.h>
@@ -22,6 +23,7 @@
 #include "controls.h"
 #include "fit.h"
 #include "gamepad.h"
+#include "language.h"
 #include "runtime.h"
 
 namespace {
@@ -309,12 +311,23 @@ void update_pause() {
 void on_resume(ANativeActivity *) { g_in_front = true, watch_gamepads(true), update_pause(); }
 void on_pause(ANativeActivity *) { g_in_front = false, watch_gamepads(false), update_pause(); }
 
+void set_language() {
+    AConfiguration *config = AConfiguration_new();
+    AConfiguration_fromAssetManager(config, g_activity->assetManager);
+    char language[3] = {}, country[3] = {};
+    AConfiguration_getLanguage(config, language), AConfiguration_getCountry(config, country);
+    AConfiguration_delete(config);
+    const char *code = switch_language(language, country);
+    recomp_log("app: the phone is in %s-%s, and the game starts in %s", language, country, code);
+    recomp_set_language(code);
+}
+
 void on_window_created(ANativeActivity *, ANativeWindow *window) {
     // Before setting the geometry, which changes what these return.
     g_window_width = ANativeWindow_getWidth(window), g_window_height = ANativeWindow_getHeight(window);
     recomp_log("app: window of %dx%d", g_window_width, g_window_height);
     static bool started = false;
-    if (!started) load_game();
+    if (!started) set_language(), load_game();
     ANativeWindow_acquire(window);
     if (!started) controls_start(g_data.c_str(), on_save_log);  // it knows the size of the image
     // Opened on a locked phone the window starts upright, but the game is always shown lying down.

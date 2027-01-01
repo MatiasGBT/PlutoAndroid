@@ -2,9 +2,11 @@
 #include <android/keycodes.h>
 #include <math.h>
 #include <stdio.h>
+#include <string.h>
 
 #include "../../android/fit.h"
 #include "../../android/gamepad.h"
+#include "../../android/language.h"
 #include "../../android/touch.h"
 
 static int failed;
@@ -15,6 +17,9 @@ static void check(bool good, const char *what) {
 }
 
 int main() {
+    check(!strcmp(switch_language("es", "AR"), "es-419") && !strcmp(switch_language("es", "ES"), "es"), "both kinds of Spanish");
+    check(!strcmp(switch_language("pt", "PT"), "pt-BR") && !strcmp(switch_language("ja", ""), "ja"), "the other languages");
+    check(!strcmp(switch_language("nl", "NL"), "en-US"), "English for those that the game does not have");
     TouchControls touch;
     // Menus: no buttons, and a finger is a pointer.
     check(touch.shapes().empty(), "at the start nothing is drawn");
