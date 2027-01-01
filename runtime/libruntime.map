@@ -1,0 +1,4 @@
+{
+  global: hle_*; recomp_*;
+  local: *;
+};

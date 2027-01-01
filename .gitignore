@@ -1,0 +1,27 @@
+# Game content and what is made from it: never in the repo
+*.nsp
+*.xci
+*.nca
+*.nso
+*.tik
+*.cert
+*.keys
+/game/
+/generated/
+
+# Build output
+/build/
+/output/
+.gradle/
+.cxx/
+android/**/build/
+local.properties
+*.apk
+*.aab
+*.so
+*.o
+
+# Environment
+__pycache__/
+.venv/
+.idea/

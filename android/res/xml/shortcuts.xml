@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown by holding the icon of the app. It does not start the game, which may be what fails. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="save_log" android:icon="@mipmap/icon"
+        android:shortcutShortLabel="@string/save_log" android:shortcutLongLabel="@string/save_log_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.matiasgbt.plutoandroid"
+            android:targetClass="io.github.matiasgbt.plutoandroid.LogActivity" />
+    </shortcut>
+</shortcuts>
