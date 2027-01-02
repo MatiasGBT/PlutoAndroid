@@ -278,3 +278,10 @@ New code and its comments are written in English, and so is the documentation. W
 - **They can be read and copied, not changed**: the game keeps its copy while it is open, and would write it over. Importing closes the game first.
 - **Also those from before the last import**, which were kept and could not be reached.
 - **Not the settings nor the converted game.**
+
+## 2027-01-02: faster conversion of the textures
+
+- **astcenc works at `fast`, not at `medium`.** On the Edge 40 it took 93 % of the time of the textures. In a sample of 131 megapixels it is 3 times as fast, and the PSNR against the BC7 original goes from 44.6 to 43.2 dB. In the worst areas of six textures, enlarged 4 times, no difference was seen; it was not compared while playing.
+- **Blocks are not cached.** 62 % are repeated inside their texture, but almost all of those have a single color, which should cost astcenc little. Of the rest, only 13 % are repeated.
+- **Who has the game converted keeps it as it is**: the original textures are deleted once converted, and the version of the converter does not go up for this.
+- **The log of the preparation has the time of each step.**

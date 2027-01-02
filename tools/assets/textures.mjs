@@ -1,7 +1,7 @@
 // Converts the BC7 textures of the game to ASTC 4x4, which the Mali does have.
 //
 // Usage: node tools/assets/textures.mjs --astcenc EXE [--rom game/romfs] [--out build/textures]
-//            [--quality medium] [--jobs 6] [--only NAME]
+//            [--quality fast] [--jobs 6] [--only NAME]
 //
 // Both formats store 4x4 pixels in 16 bytes, so each texture is replaced in place: headers,
 // sizes and manifests stay the same, and the game still believes it is BC7. The runtime tells
@@ -87,7 +87,7 @@ async function convert(from, to, { astcenc, quality, folder }) {
 }
 
 function main() {
-  const options = { rom: "game/romfs", out: "build/textures", quality: "medium", jobs: "6", only: "" };
+  const options = { rom: "game/romfs", out: "build/textures", quality: "fast", jobs: "6", only: "" };
   for (let i = 2; i < process.argv.length; i += 2) {
     const name = process.argv[i].slice(2);
     if (!["astcenc", ...Object.keys(options)].includes(name) || !process.argv[i + 1]) throw new Error(`unknown option: ${process.argv[i]}`);

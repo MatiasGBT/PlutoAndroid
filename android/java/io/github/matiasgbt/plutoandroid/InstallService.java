@@ -12,6 +12,7 @@ import android.hardware.display.DisplayManager;
 import android.net.Uri;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
 
@@ -21,6 +22,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -41,6 +43,8 @@ public class InstallService extends Service {
     static volatile long done, all;
     static volatile Problem problem;
     private static volatile boolean cancelled;
+    private static final long[] times = new long[Installer.Step.values().length];  // of each step, in milliseconds
+    private static long since;
 
     static void start(Context context) {
         state = State.WORKING;
@@ -48,6 +52,8 @@ public class InstallService extends Service {
         done = all = 0;
         problem = null;
         cancelled = false;
+        Arrays.fill(times, 0);
+        since = SystemClock.elapsedRealtime();
         context.startForegroundService(new Intent(context, InstallService.class));
     }
 
@@ -66,6 +72,7 @@ public class InstallService extends Service {
                 private int shown = -1;
 
                 @Override public void progress(Installer.Step now, long bytes, long total) {
+                    if (now != step) endStep();
                     step = now;
                     done = bytes;
                     all = total;
@@ -80,6 +87,12 @@ public class InstallService extends Service {
                 }
             });
         }
+    }
+
+    private static void endStep() {
+        long now = SystemClock.elapsedRealtime();
+        times[step.ordinal()] += now - since;
+        since = now;
     }
 
     static int percent() {
@@ -144,6 +157,9 @@ public class InstallService extends Service {
         } finally {
             awake.release();
         }
+        endStep();
+        for (Installer.Step one : Installer.Step.values())
+            log.append(one).append(' ').append(times[one.ordinal()] / 1000).append(" s\n");
         log.append(end).append(problem == null ? "" : ", in " + step + ": " + problem.getMessage()).append(", after ")
            .append((System.currentTimeMillis() - start) / 1000).append(" s\n");
         Log.i("plutoandroid", "setup: " + log);
