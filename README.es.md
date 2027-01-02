@@ -17,7 +17,7 @@ No es un emulador. La Switch y tu teléfono tienen el mismo tipo de procesador, 
 ## Características
 
 **Instalación**
-- Todo se convierte en el teléfono, sin PC: elegís una carpeta y esperás. Unos 12 minutos en un Motorola Edge 40.
+- Todo se convierte en el teléfono, sin PC: elegís una carpeta y esperás. Unos 5 minutos en un Motorola Edge 40.
 - Sigue con la pantalla apagada y, si se interrumpe, continúa donde quedó.
 - Revisa cada archivo, así una copia dañada se descubre antes de jugar y no en medio de una partida.
 - Al terminar ofrece borrar la carpeta original, y deja lo que haya en ella que no sea del juego.

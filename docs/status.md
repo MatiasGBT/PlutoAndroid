@@ -1,10 +1,10 @@
 # Status
 
-Updated: 2027-01-01. Everything here was tested on one phone, a Motorola Edge 40 (Dimensity 8020, Mali-G77, Android 15).
+Updated: 2027-01-02. Everything here was tested on one phone, a Motorola Edge 40 (Dimensity 8020, Mali-G77, Android 15).
 
 ## Works
 
-- Converting the game on the phone: 12 minutes, also with the screen off and after being killed. `libgame.so`, the interface and everything else are identical to what the converters in `tools/` make on a PC, but for 45 blocks of texture out of 112 million.
+- Converting the game on the phone: about 5 minutes (3:43 to 4:49 in three times), also with the screen off and after being killed. `libgame.so`, the interface and everything else are identical to what the converters in `tools/` make on a PC, but for a few blocks of texture: 45 out of 112 million, counted with the quality used before 2027-01-02.
 - The game: menus, play, sound, saves, pause, and coming back from another app.
 - Touch controls, with an editor for their place, size and opacity, and Bluetooth controllers (tried with a DualShock).
 - Starting in the language of the phone (only tried in Spanish), and installing a new version over the old one.

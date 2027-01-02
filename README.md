@@ -17,7 +17,7 @@ It is not an emulator. The Switch and your phone have the same kind of processor
 ## Features
 
 **Installing**
-- Everything is converted on the phone, without a PC: you choose a folder and wait. About 12 minutes on a Motorola Edge 40.
+- Everything is converted on the phone, without a PC: you choose a folder and wait. About 5 minutes on a Motorola Edge 40.
 - It goes on with the screen off, and if it is interrupted it continues where it was.
 - Every file is checked, so a bad copy is found before playing and not in the middle of a run.
 - At the end it offers to delete the original folder, and leaves anything in it that is not of the game.
