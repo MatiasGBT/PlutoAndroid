@@ -138,8 +138,33 @@ class Install(Java):
 
     def test_a_texture_is_not_converted_twice(self):
         self.install(f"stop:{2 ** 31 - 1}")
+        self.write(self.home / "original" / self.package, b"p" * 300)
         self.write(self.home / "rom" / self.package, b"p" * 299 + b"q")  # it stopped before deleting the original
         self.assertEqual(self.install("again"), "ready true opened 0")
+        self.check_installed()
+
+    def test_stopping_after_converting_while_it_copies(self):
+        self.assertIn("CANCELLED", self.install("after:301"))  # the package goes first, and has 300 bytes
+        self.assertFalse((self.home / "copied").exists())
+        self.assertFalse((self.home / "original" / self.package).exists())
+        self.assertFalse((self.home / "rom/textures.astc").exists())
+        self.assertEqual(self.install(), "ready true opened 3")  # main and two files: not the package
+        self.check_installed()
+
+    def test_stopping_while_it_converts_and_copies(self):
+        self.assertIn("CANCELLED", self.install("held:301"))
+        self.assertFalse((self.home / "copied").exists())
+        self.assertEqual((self.home / "original" / self.package).read_bytes(), b"p" * 300)
+        self.assertFalse((self.home / "rom" / self.package).exists())
+        self.assertIn("nothing to delete", self.install("clean"))
+        self.assertEqual(self.install(), "ready true opened 3")
+        self.check_installed()
+
+    def test_a_package_that_cannot_be_converted(self):
+        self.assertIn("A.pkg: broken", self.install("broken"))
+        self.assertFalse((self.home / "ready").exists())
+        self.assertEqual((self.home / "original" / self.package).read_bytes(), b"p" * 300)
+        self.install()
         self.check_installed()
 
     def test_what_is_wrong_with_the_folder(self):

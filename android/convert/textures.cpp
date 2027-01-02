@@ -37,8 +37,8 @@ class Encoder {
 public:
     explicit Encoder(int threads) : threads_(threads) {
         astcenc_config config;
-        // -cl 4x4 -medium -decode_unorm8
-        check(astcenc_config_init(ASTCENC_PRF_LDR, 4, 4, 1, ASTCENC_PRE_MEDIUM, ASTCENC_FLG_USE_DECODE_UNORM8, &config));
+        // -cl 4x4 -fast -decode_unorm8
+        check(astcenc_config_init(ASTCENC_PRF_LDR, 4, 4, 1, ASTCENC_PRE_FAST, ASTCENC_FLG_USE_DECODE_UNORM8, &config));
         check(astcenc_context_alloc(&config, threads, &context_, nullptr));
     }
     ~Encoder() { astcenc_context_free(context_); }

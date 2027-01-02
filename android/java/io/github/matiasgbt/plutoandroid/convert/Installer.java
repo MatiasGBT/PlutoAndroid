@@ -11,8 +11,10 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -23,12 +25,14 @@ import java.util.Set;
  * Copies the game into the app and converts it. It uses nothing of Android,
  * so that the tests run it on the PC too.
  *
+ * The packages are copied first, and another thread converts each one while the rest is copied.
+ *
  * It can be stopped at any point, and goes on where it was: a file has its name only when it is whole and
  * checked. In `home`:
  *
  *   main, rom/      the game, as it came, but for the textures
  *   original/       packages whose textures are still to be converted
- *   copied          everything was copied: the folder it came from is not needed any more
+ *   copied          everything was copied, converted or not: the folder it came from is not needed any more
  *   libgame.so, rom/wideNNNN, rom/textures.astc   what is converted
  *   ready           the version of this converter; the last one, android/app.cpp looks for it
  *   source.txt      what was copied, to be able to delete it from where it was
@@ -47,7 +51,10 @@ public final class Installer {
     }
 
     public interface TextureConverter {
-        /** Writes `to`, whole or not at all. Returns null, or what failed. It has to tell `listener` how it goes. */
+        /**
+         * Writes `to`, whole or not at all. Returns null, or what failed. It has to tell `listener` how it goes.
+         * It is called from another thread, for one package at a time.
+         */
         String convert(File from, File to, Listener listener, long done, long all);
     }
 
@@ -86,13 +93,16 @@ public final class Installer {
      * reads the original ones, and matters only when the game is copied.
      */
     public void run(Source source, int width, byte[] hud, TextureConverter textures) throws Problem {
+        Packages packages = textures == null ? null : new Packages(textures);
         try {
-            if (!isCopied()) copy(source, textures != null);
-            convert(width, hud, textures);
+            if (!isCopied()) copy(source, packages);
+            convert(width, hud, packages);
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             throw new Problem(Problem.Kind.FAILED, 0, e.toString());
         } catch (ConvertException e) {
             throw new Problem(Problem.Kind.FAILED, 0, e.getMessage());
+        } finally {
+            if (packages != null) packages.stop();  // nothing of it goes on after this
         }
     }
 
@@ -165,7 +175,7 @@ public final class Installer {
 
     // ---- Copying
 
-    private void copy(Source source, boolean convertTextures) throws IOException, Problem, ConvertException {
+    private void copy(Source source, Packages packages) throws IOException, Problem, ConvertException {
         listener.progress(Step.SEARCH, 0, 0);
         if (source == null) throw new Problem(Problem.Kind.NOT_FOUND, 0, "");
         Game game = find(source);
@@ -179,6 +189,7 @@ public final class Installer {
         Map<String, Source.Node> files = new HashMap<>();
         addFiles(source, game.romfs, "", files);
         Map<String, File> targets = new HashMap<>();
+        Set<String> copied = new HashSet<>();  // looked at only now: later, the other thread moves the packages
         long all = 0, left = 0, missing = known.size() - 1;
         for (Map.Entry<String, Source.Node> file : files.entrySet()) {
             String name = file.getKey();
@@ -186,12 +197,13 @@ public final class Installer {
             missing--;
             File target = new File(rom, name);
             boolean there = target.exists();
-            if (convertTextures && name.startsWith(PACKAGES) && name.endsWith(".pkg") && !there) {
+            if (packages != null && name.startsWith(PACKAGES) && name.endsWith(".pkg") && !there) {
                 target = new File(home, "original/" + name);
                 there = target.exists();
             }
             all += file.getValue().size;
-            if (!there) left += file.getValue().size;
+            if (there) copied.add(name);
+            else left += file.getValue().size;
             targets.put(name, target);
         }
         if (missing > 0) throw new Problem(Problem.Kind.INCOMPLETE, missing, "");
@@ -208,16 +220,29 @@ public final class Installer {
 
         if (!hex(sha256().digest(program), 32).equals(known.get(pathKey("exefs/main")))) throw new Problem(Problem.Kind.DAMAGED, 1, "exefs/main");
         write(new File(home, "main"), program);
+        if (packages != null) {
+            packages.start();
+            // First what has to be converted, and of it the large ones.
+            names.sort(Comparator.comparingLong(name -> isOriginal(targets.get(name)) ? -files.get(name).size : 1));
+        }
         long done = 0;
         for (String name : names) {
             stopIfCancelled();
+            if (packages != null) packages.check();
             listener.progress(Step.COPY, done, all);
             Source.Node node = files.get(name);
             File target = targets.get(name);
-            if (!target.exists()) copy(source, node, target, "romfs/" + name, done, all);
+            if (!copied.contains(name)) {
+                copy(source, node, target, "romfs/" + name, done, all);
+                if (isOriginal(target)) packages.add(name);
+            }
             done += node.size;
         }
         write(new File(home, "copied"), new byte[0]);
+    }
+
+    private boolean isOriginal(File target) {
+        return target.toPath().startsWith(new File(home, "original").toPath());
     }
 
     private static String line(String path, Source.Node node) {
@@ -288,7 +313,7 @@ public final class Installer {
 
     // ---- Converting
 
-    private void convert(int width, byte[] hud, TextureConverter textures) throws IOException, Problem, ConvertException {
+    private void convert(int width, byte[] hud, Packages packages) throws IOException, Problem, ConvertException {
         new File(home, "ready").delete();
         stopIfCancelled();
         listener.progress(Step.PROGRAM, 0, 0);
@@ -301,31 +326,123 @@ public final class Installer {
 
         File original = new File(home, "original");
         if (original.exists()) {
-            if (textures == null) throw new IOException("the textures have to be converted");
-            List<String> packages = new ArrayList<>();
-            addPackages(original, "", packages);
-            // The large ones first: the time left is easier to tell.
-            packages.sort((a, b) -> Long.compare(new File(original, b).length(), new File(original, a).length()));
-            long all = 0, done = 0;
-            for (String name : packages) all += new File(original, name).length();
-            for (String name : packages) {
-                stopIfCancelled();
-                listener.progress(Step.TEXTURES, done, all);
-                File from = new File(original, name), to = new File(rom, name);
-                long size = from.length();
-                if (!to.exists()) {  // if it is there, only deleting the other one was left
-                    Files.createDirectories(to.getParentFile().toPath());
-                    String failed = textures.convert(from, to, listener, done, all);
-                    stopIfCancelled();
-                    if (failed != null) throw new IOException(name + ": " + failed);
-                }
-                if (!from.delete()) throw new IOException(name + ": it cannot be deleted");
-                done += size;
-            }
+            if (packages == null) throw new IOException("the textures have to be converted");
+            packages.start();
+            packages.finish();
             write(new File(rom, "textures.astc"), new byte[0]);
             delete(original);
         }
         write(new File(home, "ready"), VERSION.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Converts packages in a thread of its own, in the order they are added. Only that thread touches them once they are added. */
+    private final class Packages implements Listener {
+        private final TextureConverter textures;
+        private final File original = new File(home, "original");
+        private final ArrayDeque<String> waiting = new ArrayDeque<>();
+        private Thread thread;
+        private boolean last;
+        private long all;     // bytes added; only the thread that adds them uses it
+        private long before;  // bytes of the packages that are done; only for the one that converts
+        private volatile long done;
+        private volatile boolean stopped;
+        private volatile String failed;
+
+        Packages(TextureConverter textures) {
+            this.textures = textures;
+        }
+
+        /** With what was left from another time. It does nothing if it had started. */
+        void start() throws IOException {
+            if (thread != null) return;
+            if (original.exists()) {
+                List<String> names = new ArrayList<>();
+                addPackages(original, "", names);
+                // The large ones first: the time left is easier to tell.
+                names.sort((a, b) -> Long.compare(new File(original, b).length(), new File(original, a).length()));
+                for (String name : names) add(name);
+            }
+            thread = new Thread(this::work, "packages");
+            thread.start();
+        }
+
+        synchronized void add(String name) {
+            waiting.add(name);
+            all += new File(original, name).length();
+            notifyAll();
+        }
+
+        void check() throws IOException, Problem {
+            if (failed == null) return;
+            stopIfCancelled();  // which may be why
+            throw new IOException(failed);
+        }
+
+        /** Waits until everything is converted. */
+        void finish() throws IOException, Problem {
+            synchronized (this) {
+                last = true;
+                notifyAll();
+            }
+            do {
+                listener.progress(Step.TEXTURES, done, all);
+                stopIfCancelled();
+            } while (!ended(500));
+            stopIfCancelled();
+            check();
+            if (stopped) throw new IOException("interrupted");  // some may be left
+        }
+
+        void stop() {
+            stopped = true;
+            synchronized (this) {
+                notifyAll();
+            }
+            while (thread != null && !ended(0)) { }
+        }
+
+        private boolean ended(long milliseconds) {
+            try {
+                thread.join(milliseconds);
+            } catch (InterruptedException e) {
+                stopped = true;
+            }
+            return !thread.isAlive();
+        }
+
+        private synchronized String next() throws InterruptedException {
+            while (waiting.isEmpty() && !last && !stopped) wait();
+            return stopped ? null : waiting.poll();
+        }
+
+        private void work() {
+            String name = "";
+            try {
+                while ((name = next()) != null) {
+                    File from = new File(original, name), to = new File(rom, name);
+                    long size = from.length();
+                    if (!to.exists()) {  // if it is there, only deleting the other one was left
+                        Files.createDirectories(to.getParentFile().toPath());
+                        String problem = textures.convert(from, to, this, before, before + size);
+                        if (problem != null) throw new IOException(problem);
+                    }
+                    if (!from.delete()) throw new IOException("it cannot be deleted");
+                    done = before += size;
+                }
+            } catch (Exception | OutOfMemoryError e) {
+                failed = name + ": " + (e instanceof IOException ? e.getMessage() : e.toString());
+            }
+        }
+
+        // What the converter of textures is told and asks. The player sees it once everything is copied.
+
+        @Override public void progress(Step step, long done, long all) {
+            this.done = Math.min(done, all);
+        }
+
+        @Override public boolean cancelled() {
+            return stopped || listener.cancelled();
+        }
     }
 
     private static void addPackages(File folder, String path, List<String> out) throws IOException {
