@@ -287,3 +287,11 @@ New code and its comments are written in English, and so is the documentation. W
 - **The textures are converted while the rest is copied.** The packages are copied first, the large ones before, and another thread converts each one once it is whole and checked. What `copied` says does not change: the folder of the player is not needed any more.
 - **Stopping it at any point still works.** A package is in `original/` or, converted, in `rom/`; what was there is looked at only before that thread starts, because it moves them.
 - **The log of the preparation has the time of each step.** That of the textures is only what is left of them after copying.
+
+## 2027-01-02: one row for each setting
+
+- **"Display" has a row for each setting, with its value, instead of one for each value**: six rows in three groups, where there were twelve. The sizes of the interface are still a second page.
+- **The side of the row that is touched says where the value goes**, and it stops at the ends. On a controller, left and right do the same, and the button that confirms goes through all the values.
+- **`main` still makes twelve rows, and those left over are hidden** with the fields of the button that say whether it is shown and can be used. The spaces between groups are hidden rows. Nothing that is converted changes, so the version of the converter does not go up.
+- **The whole width of a row can be touched.** `main` only takes its letters, so the runtime moves the pointer onto them.
+- **The runtime keeps the selected row** for a few frames after writing the texts: `main` lets go of it when they change. While a row is selected, left and right do not reach `main`, which would select something else.

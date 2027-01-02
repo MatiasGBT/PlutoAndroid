@@ -96,10 +96,12 @@ int recomp_image_width(void);
 
 // Rows of the display settings of the game, in the pause menu and in the main one: at most 16.
 typedef struct {
-    char text[48];
-    bool chosen;  // drawn as the one in use
+    char text[64];  // empty: the place of the row is left blank, and it cannot be chosen
 } recomp_option;
-void recomp_set_options(const recomp_option *options, size_t count);
+// `select` is the row to leave selected, or -1 for the one that was. If that one is blank, the nearest.
+void recomp_set_options(const recomp_option *options, size_t count, int select);
+// The row that is selected, or -1 if there is none or their screen is not open.
+int recomp_selected_option(void);
 // Called on a thread of the game when one is chosen, with its place in the list, and with -1 when
 // their screen opens. While it is open there must always be the same number of rows.
 void recomp_on_option(void (*callback)(int option));
