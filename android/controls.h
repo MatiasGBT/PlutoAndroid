@@ -6,7 +6,7 @@
 
 // `folder` keeps the settings from one run to the next. `save_log` is called when the player asks for it in
 // the settings, on a thread of the game; without it the settings do not offer it.
-void controls_start(const char *folder, void (*save_log)() = nullptr);
+void controls_start(const char *folder);
 
 void controls_down(int finger, float x, float y);
 void controls_move(int finger, float x, float y);

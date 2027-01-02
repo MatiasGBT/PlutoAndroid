@@ -36,7 +36,7 @@ constexpr size_t kLanguage = 0xEEF428;     // a string: 23 characters in place, 
 constexpr size_t kWindowSize = 0x8CCD98;       // width and height, constants until nnMain copies them
 // Vector with the resolutions its settings offer. It has a buffer of its own, which is not freed.
 constexpr size_t kResolutions = 0x2BF9200, kOwnBuffer = 0x2BF9220;
-constexpr size_t kResolutionScreen = 0x884818;  // virtual table
+constexpr size_t kResolutionScreen = 0x884818, kPauseScreen = 0x883C78;  // virtual tables
 // Offsets in its objects.
 constexpr size_t kAppScreens = 0x3A8;               // pointer to the screen manager
 constexpr size_t kScreensBegin = 0x48, kScreensEnd = 0x50;  // its vector of pointers to screens
@@ -48,6 +48,15 @@ constexpr size_t kHidden = 0xC, kPlaceX = 0x10, kPlaceY = 0x14, kEnabled = 0x26;
 constexpr size_t kDisable = 0x78, kSetText = 0x138;         // its methods
 constexpr size_t kSelected = 0x128;                         // of a screen: pointer to the button
 constexpr size_t kSelect = 0x3F9080;                        // function of main: screen, button
+constexpr size_t kDisplayButton = 0x4D0;                    // of the pause menu: pointer to the button
+constexpr size_t kPartsBegin = 0x148, kPartsEnd = 0x150, kPartsLimit = 0x158;  // of a screen: vector of what it has
+constexpr size_t kOwner = 0x60, kNames = 0x1B8, kDefinition = 0x230, kLoader = 0x378;  // of a screen; the third, a string
+constexpr size_t kPlaceParts = 0xC0;                        // method of a screen, after loading its definition
+constexpr size_t kAttach = 0xE0, kButtonSize = 0xA88;       // of a button: method, to give it its owner
+// Functions of main, called as the constructor of the pause menu does.
+constexpr size_t kAlignedAlloc = 0x6241B0, kNew = 0x249070, kDelete = 0x2490C0, kMakeButton = 0x3B5B50, kNameButton = 0x3FB650,
+                 kAddAction = 0x38F900, kLoadDefinition = 0x365670;
+constexpr size_t kActions = 0x890, kTextId = 0x410;         // of a button: vector of std::function, and a string
 constexpr size_t kMouseX = 0xB4, kMouseY = 0xBC;    // floats, in pixels of the window
 
 std::mutex g_mutex;
@@ -181,6 +190,55 @@ void update_options(char *image) {
     g_selected = screen ? selected_row(screen) : -1;
 }
 
+std::atomic<bool> g_log_pressed;
+// main calls these two without the trampoline of the imports, so they cannot call anything.
+void press_log(void *, void *) { g_log_pressed = true; }
+void *manage_log(void *, void *, int) { return nullptr; }  // copies and destroys the action, which has no data
+
+char *make_log_button(char *image, char *screen) {
+    char *button = nullptr;
+    if (recomp_call(image + kAlignedAlloc, &button, size_t{8}, kButtonSize) || !button) return nullptr;
+    recomp_call(image + kMakeButton, button, screen);
+    recomp_call(method(button, kAttach), button, screen + kOwner);
+    // After the one of the display: the controller may follow this order.
+    auto begin = read<char **>(screen, kPartsBegin), end = read<char **>(screen, kPartsEnd);
+    size_t count = end - begin;
+    auto parts = reinterpret_cast<char **>(recomp_call(image + kNew, (count + 1) * sizeof(char *)));
+    auto after = std::find(begin, end, read<char *>(screen, kDisplayButton));
+    if (after != end) after++;
+    auto place = std::copy(begin, after, parts);
+    *place = button;
+    std::copy(after, end, place + 1);
+    write(screen, kPartsBegin, parts), write(screen, kPartsEnd, parts + count + 1), write(screen, kPartsLimit, parts + count + 1);
+    recomp_call(image + kDelete, begin);
+    recomp_call(image + kNameButton, screen + kNames, "mSaveLogButton", button);
+    const void *action[] = {nullptr, nullptr, reinterpret_cast<void *>(manage_log), reinterpret_cast<void *>(press_log)};
+    recomp_call(image + kAddAction, button + kActions, action);
+    const char *definition = read<int8_t>(screen, kDefinition + 23) < 0 ? read<const char *>(screen, kDefinition) : screen + kDefinition;
+    recomp_call(image + kLoadDefinition, screen + kLoader, screen, definition);
+    recomp_call(method(screen, kPlaceParts), screen);
+    // Without the text it inherits: the menu would explain the other button.
+    if (read<int8_t>(button, kTextId + 23) < 0) *read<char *>(button, kTextId) = 0, write(button, kTextId + 8, size_t{0});
+    else write(button, kTextId, '\0'), write(button, kTextId + 23, char{23});
+    bool spanish = !strncmp(recomp_game_language(), "es", 2);
+    recomp_call(method(button, kSetText), button, spanish ? "Guardar registro" : "Save log");
+    return button;
+}
+
+// The pause menu has no button to spare, so this makes one. fs.cpp adds its place to the definition.
+void update_log_button(char *image) {
+    static char *last, *button;
+    auto callback = g_on_data.load();
+    if (!callback || recomp_screen_width() == 1280) return;
+    if (char *screen = find_screen(image, image + kPauseScreen)) {
+        auto begin = read<char **>(screen, kPartsBegin), end = read<char **>(screen, kPartsEnd);
+        if (last != screen || std::find(begin, end, button) == end) last = screen, button = make_log_button(image, screen);
+    } else {
+        last = nullptr;
+    }
+    if (g_log_pressed.exchange(false)) callback(RECOMP_SAVE_LOG);
+}
+
 bool menu_open(const char *image) {
     auto app = read<const char *>(image, kApp);
     auto manager = app ? read<const char *>(app, kAppScreens) : nullptr;
@@ -205,6 +263,7 @@ void game_menu_update() {
     for (int i = 0; i < 3; i++) write(image, kGlyphs[i], i == g_glyphs);
     write(image, kEditorGridSize, g_hud.load());
     if (read<int8_t>(image, kLanguage + 23) >= 0) g_language = read<uint64_t>(image, kLanguage) & ~0ull >> 8;
+    update_log_button(image);
     if (int pressed = read<int>(image, kDataButton); pressed == kImportPressed || pressed == kExportPressed) {
         write(image, kDataButton, 0);
         if (auto callback = g_on_data.load()) callback(pressed == kImportPressed ? RECOMP_IMPORT_DATA : RECOMP_EXPORT_DATA);

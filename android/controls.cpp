@@ -49,19 +49,18 @@ constexpr struct {
 };
 constexpr int kHudParts = std::size(kHud);
 static_assert(kHudParts == std::size(g_settings.hud));
-void (*g_save_log)();
 bool g_hud_page;  // the display settings show those sizes instead of the rest
 int g_side;       // of the screen the last touch was on, as for change_row
 int g_pad_side;   // where the controller points, to see when it changes
 
 // The rows of the display settings, each in its place. main makes them once, when the screen opens, so
 // both pages have as many. Those from kPart on are the sizes of kHud.
-enum Row { kNoRow, kHeight, kRate, kCounter, kSizes, kButtons, kLog, kAllSizes, kNormalSizes, kBack, kPart };
+enum Row { kNoRow, kHeight, kRate, kCounter, kSizes, kButtons, kAllSizes, kNormalSizes, kBack, kPart };
 constexpr int kRows = 12;
-constexpr int kMainPage[kRows] = {kNoRow, kNoRow, kHeight, kRate, kCounter, kNoRow, kSizes, kButtons, kNoRow, kLog, kNoRow, kNoRow};
+constexpr int kMainPage[kRows] = {kNoRow, kNoRow, kNoRow, kHeight, kRate, kCounter, kNoRow, kSizes, kButtons, kNoRow, kNoRow, kNoRow};
 constexpr int kHudPage[kRows] = {kPart, kPart + 1, kPart + 2, kPart + 3, kPart + 4, kPart + 5, kPart + 6, kNoRow,
                                  kAllSizes, kNormalSizes, kNoRow, kBack};
-constexpr int kSizesPlace = 6;
+constexpr int kSizesPlace = 7;
 static_assert(kMainPage[kSizesPlace] == kSizes && kHudPage[kHudParts - 1] == kPart + kHudParts - 1);
 
 template <size_t N>
@@ -178,7 +177,6 @@ void show_settings(int select = -1) {
         case kCounter: write_value(row, text("Contador de FPS", "FPS counter"), g_settings.counter ? text("sí", "on") : text("no", "off"), false, false); break;
         case kSizes: write(text("Tamaño de la interfaz...", "Interface size...")); break;
         case kButtons: write(text("Botones táctiles...", "Touch buttons...")); break;
-        case kLog: if (g_save_log) write(text("Guardar registro de errores...", "Save error log...")); break;
         case kAllSizes: write(text("<      Todo      >", "<      Everything      >")); break;
         case kNormalSizes: write(text("Tamaño normal", "Normal size")); break;
         case kBack: write(text("Volver", "Back")); break;
@@ -268,7 +266,6 @@ void on_option(int option) {
     int kind = row_kind(option), select = -1;
     // A touch says the side. The button of a controller does not, so it goes through all of them.
     if (!change_row(kind, g_pad_in_use ? 1 : g_side, g_pad_in_use)) {
-        if (kind == kLog) return g_save_log();
         if (kind == kSizes) g_hud_page = true, select = 0;
         if (kind == kBack) g_hud_page = false, select = kSizesPlace;
         if (kind == kButtons) g_touch.edit(!strncmp(recomp_game_language(), "es", 2));
@@ -309,9 +306,8 @@ void on_frames(int per_second) {
 
 }  // namespace
 
-void controls_start(const char *folder, void (*save_log)()) {
+void controls_start(const char *folder) {
     std::lock_guard lock(g_mutex);
-    g_save_log = save_log;
     TouchControls::set_width(recomp_screen_width());
     g_folder = folder;
     load_settings();

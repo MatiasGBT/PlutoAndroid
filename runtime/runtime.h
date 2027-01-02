@@ -109,8 +109,9 @@ void recomp_on_option(void (*callback)(int option));
 // Language the player chose in the game, such as "es"; before it is known, the one of recomp_language.
 const char *recomp_game_language(void);
 
-// Called on a thread of the game when the button to import or to export the saves is pressed in the main menu.
-enum { RECOMP_IMPORT_DATA, RECOMP_EXPORT_DATA };
+// Called on a thread of the game when a button is pressed: to import or to export the saves, in the main
+// menu, or to save the log, in the pause menu. The last one is only there if this was called.
+enum { RECOMP_IMPORT_DATA, RECOMP_EXPORT_DATA, RECOMP_SAVE_LOG };
 void recomp_on_data(void (*callback)(int action));
 
 // Size of each part of what is shown while playing: three bits for each one, in quarters over the
