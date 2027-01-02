@@ -259,20 +259,18 @@ void open_screen(ANativeActivity *activity, const char *name, std::initializer_l
     env->PopLocalFrame(nullptr);
 }
 
-// Importing and exporting the saves needs the file picker of Android, and that needs Java: another
+// Importing and exporting the saves, and saving the log, need the file picker of Android, and that needs Java: another
 // activity does it. The buttons are pressed on a thread of the game, and Java is for the main one.
 int g_data_event = -1;
-constexpr int kSaveLog = RECOMP_EXPORT_DATA + 1;  // the same way, for the log
 void on_data(int action) {
     uint64_t value = action + 1;
     if (write(g_data_event, &value, sizeof value) != sizeof value) recomp_log("app: the screen for the files does not open");
 }
-void on_save_log() { on_data(kSaveLog); }
 int open_data(int fd, int, void *) {
     uint64_t value;
     if (read(fd, &value, sizeof value) != sizeof value) return 1;
     bool spanish = !strncmp(recomp_game_language(), "es", 2);
-    if (value == kSaveLog + 1) open_screen(g_activity, "LogActivity", {{"spanish", spanish}});
+    if (value == RECOMP_SAVE_LOG + 1) open_screen(g_activity, "LogActivity", {{"spanish", spanish}});
     else open_screen(g_activity, "DataActivity", {{"import", value == RECOMP_IMPORT_DATA + 1}, {"spanish", spanish}});
     return 1;
 }
@@ -329,7 +327,7 @@ void on_window_created(ANativeActivity *, ANativeWindow *window) {
     static bool started = false;
     if (!started) set_language(), load_game();
     ANativeWindow_acquire(window);
-    if (!started) controls_start(g_data.c_str(), on_save_log);  // it knows the size of the image
+    if (!started) controls_start(g_data.c_str());  // it knows the size of the image
     // Opened on a locked phone the window starts upright, but the game is always shown lying down.
     g_fit = fit(std::max(g_window_width, g_window_height), std::min(g_window_width, g_window_height),
                 recomp_image_width(), recomp_image_height());

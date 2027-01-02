@@ -249,6 +249,36 @@ uint32_t mount_storage(const char *action, const char *name, const std::string &
     return kOk;
 }
 
+// Adds to the definition of the pause menu the button to save the log, which game_menu.cpp makes, and
+// puts the others closer. Here, and not in the conversion, because that would have to be done again.
+// Returns another file with the changes, or the same one.
+int with_log_button(const std::string &path, int descriptor) {
+    constexpr std::string_view name = "/Game/GUI/Platform/NX/PauseScreen.sjson", below = "AttachTo = \"DisplaySettingsButton\"";
+    if (!std::string_view(path).ends_with(name) || data_folder.empty()) return descriptor;
+    struct stat info;
+    if (fstat(descriptor, &info)) return descriptor;
+    std::string text(info.st_size, 0);
+    if (pread(descriptor, text.data(), text.size(), 0) != info.st_size) return descriptor;
+    size_t give_up = text.find("\n    GiveUpButton ="), attach = text.find(below);
+    if (give_up == text.npos || attach == text.npos || attach < give_up) return descriptor;  // not the one of tools/assets/wide.py
+    text.replace(attach, below.size(), "AttachTo = \"SaveLogButton\"");
+    for (auto [old, now] : {std::pair("OffsetY = 62", "OffsetY = 54"), std::pair("OffsetY = 78", "OffsetY = 64")})
+        for (size_t at = 0; (at = text.find(old, at)) != text.npos;) text.replace(at, strlen(old), now);
+    text.insert(give_up, "\n    DisplaySettingsButton =\n    {\n      InheritFrom = \"DisplaySettingsButton\"\n      OffsetY = 54\n    }"
+                         "\n    SaveLogButton =\n    {\n      InheritFrom = \"SettingsButton\"\n"
+                         "      AttachTo = \"DisplaySettingsButton\"\n      OffsetY = 54\n    }");
+    std::string changed = data_folder + "/menu.tmp";
+    int out = open(changed.c_str(), O_RDWR | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+    if (out < 0) return descriptor;
+    unlink(changed.c_str());  // it goes away when it is closed
+    if (pwrite(out, text.data(), text.size(), 0) != static_cast<ssize_t>(text.size())) {
+        close(out);
+        return descriptor;
+    }
+    close(descriptor);
+    return out;
+}
+
 // Empty if the data folder has not been set yet.
 std::string storage_path(const char *action, const char *name) {
     std::lock_guard lock(state);
@@ -485,6 +515,7 @@ uint32_t hle__ZN2nn2fs8OpenFileEPNS0_10FileHandleEPKci(void **handle, const char
         if (error == ENOENT) recomp_log("fs: OpenFile(%s): does not exist", path);
         return from_errno(error, "OpenFile", path);
     }
+    if (mode == kRead) descriptor = with_log_button(target.path, descriptor);
     auto file = std::make_shared<File>(descriptor, mode, std::move(target.path), std::move(target.mount));
     *handle = file.get();
     open_files.emplace(*handle, std::move(file));

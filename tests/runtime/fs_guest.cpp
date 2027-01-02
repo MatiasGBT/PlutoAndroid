@@ -133,6 +133,27 @@ EXPORT uint64_t check_rom_files() {
     return check.failed;
 }
 
+// The button to save the log is added to the definition of the pause menu, and to nothing else.
+EXPORT uint64_t check_pause_menu() {
+    Checks check;
+    if (!mount_rom()) return ~uint64_t{0};
+    check(has("Content:/sub/Game/GUI/Platform/NX/Other.sjson", "GiveUpButton OffsetY = 62"));
+    FileHandle file;
+    static char data[1024];
+    size_t done = 0;
+    int64_t length = 0;
+    if (OpenFile(&file, "Content:/sub/Game/GUI/Platform/NX/PauseScreen.sjson", 1).value) return ~uint64_t{0};
+    check(!GetFileSize(&length, file).value && !ReadFile(&done, file, 0, data, sizeof data - 1).value);
+    CloseFile(file);
+    const char *added = "{\n    DisplaySettingsButton =\n    {\n      InheritFrom = \"DisplaySettingsButton\"\n      OffsetY = 54\n    }"
+                        "\n    SaveLogButton =\n    {\n      InheritFrom = \"SettingsButton\"\n"
+                        "      AttachTo = \"DisplaySettingsButton\"\n      OffsetY = 54\n    }"
+                        "\n    GiveUpButton =\n    { AttachTo = \"SaveLogButton\" OffsetY = 64 }\n    Other = { OffsetY = 54 }\n}";
+    check(length == static_cast<int64_t>(done) && !strcmp(data, added));
+    Unmount("Content");
+    return check.failed;
+}
+
 EXPORT uint64_t check_rom_folders() {
     Checks check;
     if (!mount_rom()) return ~uint64_t{0};

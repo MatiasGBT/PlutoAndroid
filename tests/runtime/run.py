@@ -158,7 +158,11 @@ def game_cases(nso):
               "start: constructors done\n", "PASSED"], None)]
 
 
-ROM_FILES = {"a.txt": "hill", "b.txt": "seconds", "sub/inner.txt": "inside"}
+ROM_FILES = {"a.txt": "hill", "b.txt": "seconds", "sub/inner.txt": "inside",
+             # Of our own, with what fs.cpp looks for in the pause menu.
+             "sub/Game/GUI/Platform/NX/PauseScreen.sjson":
+                 "'{\\n    GiveUpButton =\\n    { AttachTo = \"DisplaySettingsButton\" OffsetY = 78 }\\n    Other = { OffsetY = 62 }\\n}'",
+             "sub/Game/GUI/Platform/NX/Other.sjson": "'GiveUpButton OffsetY = 62'"}
 
 
 def test_fs(adb, name, nso):
@@ -169,7 +173,7 @@ def test_fs(adb, name, nso):
 
     functions = [s["name"] for s in nso.symbols if s["defined"]
                  and s["name"].startswith(("check_", "abort_"))]
-    commands = [f"cd {REMOTE}/{name}", "rm -rf rom data", "mkdir -p rom/sub data/restart "
+    commands = [f"cd {REMOTE}/{name}", "rm -rf rom data", "mkdir -p rom/sub/Game/GUI/Platform/NX data/restart "
                 + " ".join(f"data/{f}" for f in functions)]
     commands += [f"printf {text} > rom/{path}" for path, text in ROM_FILES.items()]
     subprocess.run([*adb, "shell", " && ".join(commands)], check=True)

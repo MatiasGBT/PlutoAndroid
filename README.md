@@ -89,7 +89,7 @@ To update, install the new APK over the old one: the game and the saves stay.
 
 ## If something fails
 
-Hold the icon of the app and choose **Save log**, or in the game go to **Options > Display > Save error log...**. It saves a text file where you choose, with the model of the phone, its memory, the settings, and what the app did the last three times. It has no names, accounts or saves, but read it before you share it.
+Hold the icon of the app and choose **Save log**, or in the game pause and choose **Save log**. It saves a text file where you choose, with the model of the phone, its memory, the settings, and what the app did the last three times. It has no names, accounts or saves, but read it before you share it.
 
 Then open an issue with that file and with what you were doing. No files of the game, please.
 

@@ -89,7 +89,7 @@ Para actualizar, instalá el APK nuevo encima del anterior: el juego y las parti
 
 ## Si algo falla
 
-Mantené apretado el ícono de la app y elegí **Guardar registro**, o en el juego andá a **Opciones**, a los ajustes de pantalla, y elegí la última opción, la del registro de errores. Guarda un archivo de texto donde elijas, con el modelo del teléfono, su memoria, los ajustes y lo que hizo la app las últimas tres veces. No tiene nombres, cuentas ni partidas, pero leelo antes de compartirlo.
+Mantené apretado el ícono de la app y elegí **Guardar registro**, o en el juego poné la pausa y elegí **Guardar registro**. Guarda un archivo de texto donde elijas, con el modelo del teléfono, su memoria, los ajustes y lo que hizo la app las últimas tres veces. No tiene nombres, cuentas ni partidas, pero leelo antes de compartirlo.
 
 Después abrí un *issue* con ese archivo y contá qué estabas haciendo. Sin archivos del juego, por favor.
 
